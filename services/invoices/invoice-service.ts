@@ -7,9 +7,11 @@ export class InvoiceService {
   }
 
   async createDraftInvoice(payload: Omit<Invoice, "id" | "number" | "status">): Promise<Invoice> {
+    const timestamp = Date.now();
+
     return {
-      id: "draft_local",
-      number: "ARC-DRAFT",
+      id: `draft_${timestamp}`,
+      number: `ARC-${String(timestamp).slice(-6)}`,
       status: "draft",
       ...payload
     };

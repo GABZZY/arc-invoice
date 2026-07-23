@@ -3,13 +3,53 @@
 @tailwind utilities;
 
 :root {
-  color-scheme: dark;
+  color-scheme: light;
 }
 
 body {
-  @apply bg-slate-950 text-slate-100 antialiased;
+  @apply bg-[#f7f7f2] text-[#14231f] antialiased;
 }
 
 a {
-  @apply text-brand hover:text-brand-dark;
+  @apply text-[#35674e] hover:text-[#163026];
+}
+
+@layer components {
+  .app-surface {
+    @apply border border-[#c9d1c8] bg-[#fbfcf8] shadow-[8px_10px_0_rgba(20,35,31,0.08)];
+  }
+
+  .app-input {
+    @apply border border-[#b7c3b6] bg-[#f7f7f2] px-4 py-3 text-[#14231f] outline-none transition placeholder:text-[#87968b] focus:border-[#35674e] focus:ring-2 focus:ring-[#35674e]/15;
+  }
+
+  .app-label {
+    @apply grid gap-2 text-sm font-medium text-[#31463c];
+  }
+}
+
+.glitch {
+  position: relative;
+  display: inline-block;
+  text-shadow: 0 0 18px rgba(244, 114, 182, 0.35);
+}
+
+.glitch::before,
+.glitch::after {
+  content: attr(data-text);
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.glitch::before {
+  transform: translate(-1px, 0);
+  color: rgba(244, 114, 182, 0.85);
+  clip-path: inset(0 0 45% 0);
+}
+
+.glitch::after {
+  transform: translate(1px, 0);
+  color: rgba(196, 181, 253, 0.9);
+  clip-path: inset(48% 0 0 0);
 }

@@ -1,17 +1,17 @@
 import "./globals.css";
 import type { Metadata } from "next";
-import { AppShell } from "@/components/app-shell";
+import { SiteLayout } from "@/components/site-layout";
 
 export const metadata: Metadata = {
-  title: "ArcInvoice Pro",
-  description: "Private stablecoin billing platform built for Arc."
+  title: "PayIndex",
+  description: "Private stablecoin billing platform powered by Arc."
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
       <body>
-        <AppShell>{children}</AppShell>
+        <SiteLayout>{children}</SiteLayout>
       </body>
     </html>
   );

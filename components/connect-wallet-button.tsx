@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { BrowserProvider, type Eip1193Provider } from "ethers";
+import { BrowserProvider, formatUnits, type Eip1193Provider } from "ethers";
 import { ARC_TESTNET, isArcTestnet } from "@/lib/config/arc-chain";
 
 declare global {
@@ -21,6 +21,7 @@ function shortenAddress(address: string) {
 export function ConnectWalletButton() {
   const [account, setAccount] = useState<string | null>(null);
   const [chainId, setChainId] = useState<number | null>(null);
+  const [usdcBalance, setUsdcBalance] = useState<string | null>(null);
   const [isConnecting, setIsConnecting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -31,15 +32,26 @@ export function ConnectWalletButton() {
     if (!window.ethereum) {
       setAccount(null);
       setChainId(null);
+      setUsdcBalance(null);
       return;
     }
 
     const provider = new BrowserProvider(window.ethereum);
     const network = await provider.getNetwork();
     const accounts = (await provider.send("eth_accounts", [])) as string[];
+    const nextChainId = Number(network.chainId);
+    const nextAccount = accounts[0] ?? null;
 
-    setChainId(Number(network.chainId));
-    setAccount(accounts[0] ?? null);
+    setChainId(nextChainId);
+    setAccount(nextAccount);
+
+    if (nextAccount && isArcTestnet(nextChainId)) {
+      const balance = await provider.getBalance(nextAccount);
+      setUsdcBalance(formatUnits(balance, ARC_TESTNET.nativeCurrency.decimals));
+      return;
+    }
+
+    setUsdcBalance(null);
   }, []);
 
   useEffect(() => {
@@ -54,6 +66,8 @@ export function ConnectWalletButton() {
     const handleAccountsChanged = (accounts: unknown) => {
       const nextAccount = Array.isArray(accounts) ? String(accounts[0] ?? "") : "";
       setAccount(nextAccount || null);
+      setUsdcBalance(null);
+      void syncWalletState();
     };
 
     const handleChainChanged = (nextChainId: unknown) => {
@@ -87,9 +101,18 @@ export function ConnectWalletButton() {
       const provider = new BrowserProvider(window.ethereum);
       const accounts = (await provider.send("eth_requestAccounts", [])) as string[];
       const network = await provider.getNetwork();
+      const nextChainId = Number(network.chainId);
+      const nextAccount = accounts[0] ?? null;
 
-      setAccount(accounts[0] ?? null);
-      setChainId(Number(network.chainId));
+      setAccount(nextAccount);
+      setChainId(nextChainId);
+
+      if (nextAccount && isArcTestnet(nextChainId)) {
+        const balance = await provider.getBalance(nextAccount);
+        setUsdcBalance(formatUnits(balance, ARC_TESTNET.nativeCurrency.decimals));
+      } else {
+        setUsdcBalance(null);
+      }
     } catch (connectError) {
       setError(connectError instanceof Error ? connectError.message : "Wallet connection failed.");
     } finally {
@@ -153,6 +176,21 @@ export function ConnectWalletButton() {
     return shortenAddress(account);
   }, [account, hasWallet, isConnecting, onArc]);
 
+  const formattedUsdcBalance = useMemo(() => {
+    if (!usdcBalance) return null;
+
+    const numericBalance = Number(usdcBalance);
+
+    if (!Number.isFinite(numericBalance)) {
+      return usdcBalance;
+    }
+
+    return new Intl.NumberFormat("en-US", {
+      minimumFractionDigits: 0,
+      maximumFractionDigits: 4
+    }).format(numericBalance);
+  }, [usdcBalance]);
+
   const handleClick = useCallback(async () => {
     if (!hasWallet) {
       window.open("https://metamask.io/", "_blank", "noopener,noreferrer");
@@ -172,21 +210,28 @@ export function ConnectWalletButton() {
   return (
     <div className="flex flex-col items-end gap-2">
       <button
-        className="rounded-xl border border-brand bg-brand px-4 py-2 text-sm font-medium text-white transition hover:bg-brand-dark disabled:cursor-not-allowed disabled:opacity-70"
+        className="border border-[#163026] bg-[#163026] px-4 py-2 text-sm font-medium text-[#f7f7f2] transition hover:bg-[#284b3e] disabled:cursor-not-allowed disabled:opacity-70"
         disabled={isConnecting}
         onClick={() => void handleClick()}
         type="button"
       >
         {label}
       </button>
-      <div className="text-right text-xs text-slate-400">
+      <div className="text-right text-xs text-[#71877a]">
         {account ? (
-          onArc ? <span>Connected to Arc Testnet</span> : <span>Wrong network. Switch to Arc Testnet.</span>
+          onArc ? (
+            <span>
+              Connected to Arc Testnet
+              {formattedUsdcBalance ? ` · ${formattedUsdcBalance} ${ARC_TESTNET.nativeCurrency.symbol}` : ""}
+            </span>
+          ) : (
+            <span>Wrong network. Switch to Arc Testnet.</span>
+          )
         ) : (
           <span>Arc Testnet · Chain ID {ARC_TESTNET.chainId}</span>
         )}
       </div>
-      {error ? <p className="max-w-52 text-right text-xs text-rose-400">{error}</p> : null}
+      {error ? <p className="max-w-52 text-right text-xs text-[#a23f3f]">{error}</p> : null}
     </div>
   );
 }

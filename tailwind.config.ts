@@ -6,9 +6,9 @@ const config: Config = {
     extend: {
       colors: {
         brand: {
-          DEFAULT: "#2563eb",
-          dark: "#1d4ed8",
-          muted: "#dbeafe"
+          DEFAULT: "#8b5cf6",
+          dark: "#7c3aed",
+          muted: "#e9d5ff"
         }
       }
     }

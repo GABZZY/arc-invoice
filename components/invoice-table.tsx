@@ -3,9 +3,9 @@ import { formatCurrency } from "@/lib/utils/format";
 
 export function InvoiceTable({ invoices }: { invoices: Invoice[] }) {
   return (
-    <section className="overflow-hidden rounded-2xl border border-slate-800 bg-slate-900">
-      <table className="min-w-full divide-y divide-slate-800 text-left text-sm">
-        <thead className="bg-slate-800/60 text-slate-300">
+    <section className="overflow-hidden border border-[#c9d1c8] bg-[#fbfcf8] shadow-[8px_10px_0_rgba(20,35,31,0.08)]">
+      <table className="min-w-full divide-y divide-[#d8dfd6] text-left text-sm">
+        <thead className="bg-[#e9eee5] text-[#52655c]">
           <tr>
             <th className="px-4 py-3">Invoice</th>
             <th className="px-4 py-3">Customer</th>
@@ -14,18 +14,18 @@ export function InvoiceTable({ invoices }: { invoices: Invoice[] }) {
             <th className="px-4 py-3">Due</th>
           </tr>
         </thead>
-        <tbody className="divide-y divide-slate-800">
+        <tbody className="divide-y divide-[#d8dfd6] text-[#163026]">
           {invoices.map((invoice) => (
-            <tr key={invoice.id}>
+            <tr className="transition hover:bg-[#f2f5ef]" key={invoice.id}>
               <td className="px-4 py-3 font-medium">{invoice.number}</td>
-              <td className="px-4 py-3 text-slate-300">{invoice.customerName}</td>
+              <td className="px-4 py-3 text-[#52655c]">{invoice.customerName}</td>
               <td className="px-4 py-3">{formatCurrency(invoice.total, invoice.currency)}</td>
               <td className="px-4 py-3">
-                <span className="rounded-full bg-slate-800 px-3 py-1 text-xs uppercase tracking-wide text-brand-muted">
+                <span className="bg-[#d9e5d6] px-3 py-1 text-xs font-medium uppercase tracking-wide text-[#35674e]">
                   {invoice.status}
                 </span>
               </td>
-              <td className="px-4 py-3 text-slate-300">{invoice.dueDate}</td>
+              <td className="px-4 py-3 text-[#52655c]">{invoice.dueDate}</td>
             </tr>
           ))}
         </tbody>
