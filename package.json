@@ -10,25 +10,21 @@
     "test": "echo \"Add your preferred test runner\""
   },
   "dependencies": {
-    "@circle-fin/adapter-viem-v2": "^1.14.0",
-    "@circle-fin/bridge-kit": "^1.12.1",
-    "@circle-fin/developer-controlled-wallets": "^10.8.0",
     "ethers": "^6.17.0",
-    "next": "14.2.10",
+    "framer-motion": "^12.0.0",
+    "next": "^16.2.11",
     "react": "18.3.1",
-    "react-dom": "18.3.1",
-    "viem": "^2.55.2"
+    "react-dom": "18.3.1"
   },
   "devDependencies": {
     "@types/node": "20.14.15",
     "@types/react": "18.3.3",
     "@types/react-dom": "18.3.0",
     "autoprefixer": "10.4.20",
-    "eslint": "8.57.0",
-    "eslint-config-next": "14.2.10",
+    "eslint": "^9.0.0",
+    "eslint-config-next": "^16.2.11",
     "postcss": "8.4.41",
     "tailwindcss": "3.4.10",
-    "typescript": "5.5.4",
-    "vercel": "^55.0.0"
+    "typescript": "^5.1.0"
   }
 }
