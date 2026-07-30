@@ -36,4 +36,5 @@ export type InvoiceDeliveryPayload = {
   description: string;
   paymentDetails: InvoicePaymentDetails;
   conversionQuote?: InvoiceConversionQuote;
+  paymentLink?: string;
 };

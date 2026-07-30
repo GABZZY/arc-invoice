@@ -7,24 +7,30 @@
 }
 
 body {
-  @apply bg-[#f7f7f2] text-[#14231f] antialiased;
+  @apply bg-white text-[#181a20] antialiased;
 }
 
 a {
-  @apply text-[#35674e] hover:text-[#163026];
+  @apply text-inherit;
+}
+
+@layer components {
+  .pi-button {
+    @apply inline-flex items-center justify-center rounded-[13px] border border-[#e3e5e9] bg-white font-semibold text-[#252831] shadow-[0_5px_14px_rgba(28,32,40,.06)] transition duration-200 hover:-translate-y-0.5 hover:scale-[1.015] hover:border-[#cfd3da] hover:text-[#5656d9] hover:shadow-[0_12px_22px_rgba(28,32,40,.11)] active:translate-y-px active:scale-[.99] active:shadow-sm;
+  }
 }
 
 @layer components {
   .app-surface {
-    @apply border border-[#c9d1c8] bg-[#fbfcf8] shadow-[8px_10px_0_rgba(20,35,31,0.08)];
+    @apply rounded-[20px] border border-[#e5e7eb] bg-white shadow-[0_14px_32px_rgba(24,27,35,.06)];
   }
 
   .app-input {
-    @apply border border-[#b7c3b6] bg-[#f7f7f2] px-4 py-3 text-[#14231f] outline-none transition placeholder:text-[#87968b] focus:border-[#35674e] focus:ring-2 focus:ring-[#35674e]/15;
+    @apply rounded-xl border border-[#e0e3e8] bg-white px-4 py-3 text-[#20232a] outline-none transition placeholder:text-[#9ba0a9] focus:border-[#7474dc] focus:ring-2 focus:ring-[#7474dc]/15;
   }
 
   .app-label {
-    @apply grid gap-2 text-sm font-medium text-[#31463c];
+    @apply grid gap-2 text-sm font-medium text-[#444952];
   }
 }
 

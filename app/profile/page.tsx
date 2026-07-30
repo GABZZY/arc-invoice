@@ -31,10 +31,10 @@ export default function ProfilePage() {
 
   return (
     <main className="space-y-8 pb-10">
-      <section className="bg-[#163026] p-8 text-[#f7f7f2] sm:p-10">
-        <p className="text-xs font-medium uppercase tracking-[0.22em] text-[#b8d87e]">Business profile</p>
-        <h1 className="mt-4 text-4xl font-medium">Keep your invoice identity accurate</h1>
-        <p className="mt-4 max-w-3xl text-sm leading-7 text-[#c8d3cc]">
+      <section className="rounded-[20px] border border-[#e5e7eb] bg-white p-8 text-[#1d2027] shadow-[0_14px_32px_rgba(24,27,35,.06)] sm:p-10">
+        <p className="text-xs font-medium uppercase tracking-[0.22em] text-[#7478bc]">Business profile</p>
+        <h1 className="mt-4 text-4xl font-semibold tracking-tight">Keep your invoice identity accurate</h1>
+        <p className="mt-4 max-w-3xl text-sm leading-7 text-[#747984]">
           Save the business, payout, and contact details that should appear automatically whenever you create and send invoices.
         </p>
       </section>
@@ -120,10 +120,10 @@ export default function ProfilePage() {
           </div>
         </section>
 
-        <div className="flex flex-col gap-3 border border-dashed border-[#8fac88] bg-[#e9eee5] p-4 text-sm text-[#52655c] lg:col-span-2">
+        <div className="flex flex-col gap-3 rounded-2xl border border-dashed border-[#dfe2e7] bg-[#fafafb] p-4 text-sm text-[#747984] lg:col-span-2">
           <div className="flex flex-col gap-2 lg:flex-row lg:items-center lg:justify-between">
             <span>{isLoaded ? "Your profile is stored locally in this browser for quick invoice setup." : "Loading saved profile..."}</span>
-            <button className="bg-[#163026] px-5 py-3 font-medium text-[#f7f7f2] transition hover:bg-[#284b3e]" type="submit">
+            <button className="pi-button px-5 py-3" type="submit">
               Save profile
             </button>
           </div>

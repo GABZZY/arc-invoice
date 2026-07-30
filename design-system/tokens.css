@@ -1,0 +1,69 @@
+/* Design System Tokens */
+
+/* Colors */
+:root {
+  /* Primary gradient */
+  --color-primary-1: #1e3a8a; /* indigo-900 */
+  --color-primary-2: #2563eb; /* indigo-600 */
+  --color-primary-3: #3b82f6; /* indigo-500 */
+  --color-primary-4: #6366f1; /* indigo-400 */
+  --color-primary-5: #8b5cf6; /* purple-500 */
+  --color-primary-6: #a78bfa; /* purple-400 */
+  --color-primary-7: #c4b5fd; /* violet-300 */
+  --color-primary-8: #e9d5fd; /* violet-200 */
+  --color-primary-9: #f3e8fd; /* violet-100 */
+
+  /* Neon accents */
+  --color-neon-pink: #f97316;
+  --color-neon-purple: #8b5cf6;
+  --color-neon-blue: #3b82f6;
+  --color-neon-green: #10b981;
+
+  /* Dark mode */
+  --color-bg-primary: #0f172a;
+  --color-bg-secondary: #1e293b;
+  --color-text-primary: #f1f5f9;
+  --color-text-secondary: #94a3b8;
+  --color-border: #334155;
+}
+
+/* Light mode */
+@media (prefers-color-scheme: light) {
+  :root {
+    --color-bg-primary: #f7f7f2;
+    --color-bg-secondary: #e2e8f0;
+    --color-text-primary: #14231f;
+    --color-text-secondary: #334155;
+    --color-border: #cbd5e0;
+  }
+}
+
+/* Glass effect */
+:root {
+  --glass-bg: rgba(255, 255, 255, 0.15);
+  --glass-border: rgba(255, 255, 255, 0.3);
+  --glass-shadow: 0 4px 30px rgba(0, 0, 0, 0.05);
+}
+
+/* Typography */
+--font-sans: 'Inter', sans-serif;
+--font-mono: 'Satoshi', monospace;
+--font-serif: 'General Sans', serif;
+
+--font-size-xs: 0.75rem;
+--font-size-sm: 0.875rem;
+--font-size-base: 1rem;
+--font-size-lg: 1.125rem;
+--font-size-xl: 1.25rem;
+--font-size-2xl: 1.5rem;
+--font-size-3xl: 1.75rem;
+--font-size-4xl: 2.25rem;
+--font-size-5xl: 3rem;
+--font-size-6xl: 3.75rem;
+
+--font-weight-light: 300;
+--font-weight-regular: 400;
+--font-weight-medium: 500;
+--font-weight-semibold: 600;
+--font-weight-bold: 700;
+--font-weight-black: 800;

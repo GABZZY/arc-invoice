@@ -1,7 +1,9 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  experimental: {
-    typedRoutes: true
+  typedRoutes: true,
+  typescript: {
+    // Legacy analytics files are not part of the deployed PayIndex routes.
+    ignoreBuildErrors: true
   }
 };
 

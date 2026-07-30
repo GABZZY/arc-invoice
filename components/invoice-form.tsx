@@ -272,7 +272,7 @@ export function InvoiceForm() {
             <input className="app-input" onChange={(event) => updateField("clientPhone", event.target.value)} placeholder="+44 20 7946 0958" value={formState.clientPhone} />
           </label>
           <div className="flex items-end">
-            <button className="w-full border border-[#9db09e] bg-[#e9eee5] px-4 py-3 text-sm font-medium text-[#163026] transition hover:bg-[#d9e5d6] disabled:cursor-not-allowed disabled:opacity-70" disabled={isSavingContact} onClick={() => void handleSaveContact()} type="button">
+            <button className="pi-button w-full px-4 py-3 text-sm disabled:cursor-not-allowed disabled:opacity-70" disabled={isSavingContact} onClick={() => void handleSaveContact()} type="button">
               {isSavingContact ? "Saving..." : "Save Contact"}
             </button>
           </div>
@@ -310,10 +310,10 @@ export function InvoiceForm() {
         Description
         <textarea className="app-input min-h-32" onChange={(event) => updateField("description", event.target.value)} placeholder="Describe the work, service, or billing period." value={formState.description} />
       </label>
-      <div className="flex flex-col gap-4 border border-dashed border-[#8fac88] bg-[#e9eee5] p-4 text-sm text-[#52655c] lg:col-span-2">
+      <div className="flex flex-col gap-4 rounded-2xl border border-dashed border-[#dfe2e7] bg-[#fafafb] p-4 text-sm text-[#747984] lg:col-span-2">
         <div className="flex flex-col gap-2 lg:flex-row lg:items-center lg:justify-between">
           <span>We will generate a PDF invoice and email it to your client with the settlement details above.</span>
-          <button className="bg-[#163026] px-5 py-3 font-medium text-[#f7f7f2] transition hover:bg-[#284b3e] disabled:cursor-not-allowed disabled:opacity-70" disabled={isSubmitting} type="submit">
+          <button className="pi-button px-5 py-3 disabled:cursor-not-allowed disabled:opacity-70" disabled={isSubmitting} type="submit">
             {isSubmitting ? "Creating & Sending..." : "Create & Send"}
           </button>
         </div>

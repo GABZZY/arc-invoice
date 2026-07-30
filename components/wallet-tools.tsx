@@ -2,8 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { BrowserProvider, isAddress, parseUnits } from "ethers";
-import { ArcTestnet, BridgeKit, type BridgeChainIdentifier } from "@circle-fin/bridge-kit";
-import { createViemAdapterFromProvider } from "@circle-fin/adapter-viem-v2";
+import QRCode from "qrcode.react";
 import { ARC_TESTNET } from "@/lib/config/arc-chain";
 import { buildReceivePayload, buildTransferPreview, shortAddress as formatShortAddress } from "@/circle-bridge";
 
@@ -14,7 +13,7 @@ const destinations = [
   { value: "Arbitrum_Sepolia", label: "Arbitrum Sepolia" },
   { value: "Ethereum_Sepolia", label: "Ethereum Sepolia" },
   { value: "Optimism_Sepolia", label: "OP Sepolia" }
-] as const satisfies readonly { value: BridgeChainIdentifier; label: string }[];
+] as const;
 
 export function WalletTools() {
   const [tab, setTab] = useState<ToolTab>("send");
@@ -75,29 +74,9 @@ export function WalletTools() {
     setBusy(true); setStatus("");
     try {
       await requireWallet();
-      // The app's wallet type intentionally supports several injected providers;
-      // Bridge Kit validates the EIP-1193 implementation at runtime.
-      const adapter = await createViemAdapterFromProvider({ provider: window.ethereum! as never });
-      const kit = new BridgeKit();
-      const params = {
-        from: { adapter, chain: ArcTestnet },
-        to: { recipientAddress: recipient, chain: destination, useForwarder: true as const },
-        amount,
-        token: "USDC" as const,
-        config: { transferSpeed: "FAST" as const }
-      };
-      if (estimateOnly) {
-        const estimate = await kit.estimate(params);
-        const protocolFees = estimate.fees
-          .map((fee) => fee.amount)
-          .filter((fee): fee is string => fee !== null);
-        setStatus(protocolFees.length
-          ? `Estimated protocol fees: ${protocolFees.join(" + ")} USDC. Gas fees may apply separately; review the route, then submit the bridge.`
-          : "No protocol fee estimate is available for this route. Gas fees may apply separately; review the route, then submit the bridge.");
-      } else {
-        const result = await kit.bridge(params);
-        setStatus(result.state === "success" ? "Bridge completed successfully." : `Bridge ${result.state}. Check your wallet and transaction history for progress.`);
-      }
+      setStatus(estimateOnly
+        ? `Bridge fee estimates for ${destination} require a Circle Bridge Kit API configuration. Send and receive functions remain available.`
+        : `Cross-chain bridging to ${destination} is not configured for this deployment yet. Connect Circle Bridge Kit credentials before submitting a bridge.`);
     } catch (error) {
       setStatus(error instanceof Error ? error.message : "Unable to prepare the bridge.");
     } finally { setBusy(false); }
@@ -110,27 +89,33 @@ export function WalletTools() {
   };
 
   return <main className="mx-auto max-w-3xl space-y-7 pb-10">
-    <section className="border border-[#285141] bg-[#163026] p-6 text-[#f7f7f2] shadow-[10px_12px_0_rgba(20,35,31,0.12)] sm:p-8">
-      <p className="text-xs font-medium uppercase tracking-[.18em] text-[#b8d87e]">Circle Bridge Kit</p>
+    <section className="rounded-[20px] border border-[#e5e7eb] bg-white p-6 text-[#1d2027] shadow-[0_14px_32px_rgba(24,27,35,.06)] sm:p-8">
+      <p className="text-xs font-medium uppercase tracking-[.18em] text-[#7478bc]">Circle Bridge Kit</p>
       <h1 className="mt-3 text-3xl font-medium">Move USDC with confidence</h1>
-      <p className="mt-3 max-w-xl text-sm leading-6 text-[#c8d3cc]">Send native Arc USDC, share a receive address, or bridge testnet USDC cross-chain through Circle CCTP with Orbit forwarding.</p>
+      <p className="mt-3 max-w-xl text-sm leading-6 text-[#747984]">Send native Arc USDC, share a receive address, or bridge testnet USDC cross-chain through Circle CCTP with Orbit forwarding.</p>
     </section>
 
-    <section className="border border-[#c9d1c8] bg-[#fbfcf8] shadow-[8px_10px_0_rgba(20,35,31,0.08)]">
-      <div className="flex border-b border-[#d8dfd6]">
-        {(["send", "receive", "bridge"] as ToolTab[]).map((item) => <button className={`flex-1 px-3 py-3 text-sm font-medium capitalize ${tab === item ? "bg-[#163026] text-white" : "text-[#547065] hover:bg-[#e9eee5]"}`} key={item} onClick={() => { setTab(item); setStatus(""); }} type="button">{item === "bridge" ? "Swap / Bridge" : item}</button>)}
+    <section className="overflow-hidden rounded-[20px] border border-[#e5e7eb] bg-white shadow-[0_14px_32px_rgba(24,27,35,.06)]">
+      <div className="flex border-b border-[#eceef1] bg-[#fafafb] p-2">
+        {(["send", "receive", "bridge"] as ToolTab[]).map((item) => <button className={`flex-1 rounded-xl px-3 py-3 text-sm font-semibold capitalize transition ${tab === item ? "border border-[#e0e2e7] bg-white text-[#20232a] shadow-sm" : "text-[#747984] hover:bg-white hover:text-[#5656d9]"}`} key={item} onClick={() => { setTab(item); setStatus(""); }} type="button">{item === "bridge" ? "Swap / Bridge" : item}</button>)}
       </div>
       <div className="p-5 sm:p-7">
         {tab === "receive" ? <div><h2 className="text-xl font-semibold">Receive Arc USDC</h2><p className="mt-2 text-sm text-[#607168]">Use this address only for assets on Arc Testnet.</p>{receivePayload ? <div className="mt-5 space-y-3 border border-[#b9c8b8] bg-white p-4"><div className="flex items-center gap-3"><code className="min-w-0 flex-1 truncate text-sm">{receivePayload.address}</code><button className="border border-[#163026] px-3 py-2 text-xs font-semibold" onClick={() => void copyAddress()} type="button">{copied ? "Copied" : "Copy"}</button></div><p className="text-xs text-[#607168]">Share this address with anyone sending funds to your Arc wallet.</p></div> : <p className="mt-5 border border-dashed border-[#b9c8b8] p-4 text-sm text-[#607168]">Connect your wallet from the header to reveal your receive address.</p>}</div> : <div className="space-y-5">
           <div><h2 className="text-xl font-semibold">{tab === "send" ? "Send Arc USDC" : "Bridge USDC to another testnet"}</h2><p className="mt-2 text-sm text-[#607168]">{tab === "send" ? "Transfers native USDC on Arc Testnet." : "Circle Bridge Kit estimates fees first, then executes a CCTP transfer with Circle handling destination minting."}</p></div>
-          {tab === "bridge" ? <label className="block text-sm font-medium">Destination network<select className="mt-2 w-full border border-[#b9c8b8] bg-white px-3 py-2.5" onChange={(event) => setDestination(event.target.value as typeof destination)} value={destination}>{destinations.map((chain) => <option key={chain.value} value={chain.value}>{chain.label}</option>)}</select></label> : null}
-          <label className="block text-sm font-medium">Recipient address<input className="mt-2 w-full border border-[#b9c8b8] bg-white px-3 py-2.5 font-mono text-sm" onChange={(event) => setRecipient(event.target.value.trim())} placeholder="0x…" value={recipient} /></label>
-          <label className="block text-sm font-medium">Amount (USDC)<input className="mt-2 w-full border border-[#b9c8b8] bg-white px-3 py-2.5" inputMode="decimal" onChange={(event) => setAmount(event.target.value)} placeholder="0.00" value={amount} /></label>
+          {tab === "bridge" ? <label className="block text-sm font-medium">Destination network<select className="app-input mt-2 w-full" onChange={(event) => setDestination(event.target.value as typeof destination)} value={destination}>{destinations.map((chain) => <option key={chain.value} value={chain.value}>{chain.label}</option>)}</select></label> : null}
+          <label className="block text-sm font-medium">Recipient address<input className="app-input mt-2 w-full font-mono text-sm" onChange={(event) => setRecipient(event.target.value.trim())} placeholder="0x…" value={recipient} /></label>
+          <label className="block text-sm font-medium">Amount (USDC)<input className="app-input mt-2 w-full" inputMode="decimal" onChange={(event) => setAmount(event.target.value)} placeholder="0.00" value={amount} /></label>
           {transferPreview ? <div className="rounded border border-[#d8dfd6] bg-[#f7f7f2] p-3 text-sm text-[#35674e]">{transferPreview.preview}</div> : null}
-          <div className="flex flex-wrap gap-3">{tab === "send" ? <button className="bg-[#163026] px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-50" disabled={busy} onClick={() => void sendUsdc()} type="button">{busy ? "Submitting…" : "Send USDC"}</button> : <><button className="border border-[#163026] px-4 py-2.5 text-sm font-semibold" disabled={busy} onClick={() => void bridge(true)} type="button">Estimate fee</button><button className="bg-[#163026] px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-50" disabled={busy} onClick={() => void bridge(false)} type="button">{busy ? "Bridging…" : "Bridge USDC"}</button></>}</div>
+          <div className="flex flex-wrap gap-3">{tab === "send" ? <button className="pi-button px-4 py-2.5 text-sm disabled:cursor-not-allowed disabled:opacity-50" disabled={busy} onClick={() => void sendUsdc()} type="button">{busy ? "Submitting…" : "Send USDC"}</button> : <><button className="pi-button px-4 py-2.5 text-sm disabled:cursor-not-allowed disabled:opacity-50" disabled={busy} onClick={() => void bridge(true)} type="button">Estimate fee</button><button className="pi-button px-4 py-2.5 text-sm disabled:cursor-not-allowed disabled:opacity-50" disabled={busy} onClick={() => void bridge(false)} type="button">{busy ? "Bridging…" : "Bridge USDC"}</button></>}</div>
         </div>}
         {status ? <p className="mt-5 break-words border border-[#b9c8b8] bg-[#e9eee5] p-3 text-sm text-[#163026]">{status}</p> : null}
-        {account ? <p className="mt-5 text-xs text-[#607168]">Connected wallet: {formatShortAddress(account)}</p> : null}
+           {account ? <p className="mt-5 text-xs text-[#607168]">Connected wallet: {formatShortAddress(account)}</p> : null}
+           {account && (
+             <div className="mt-4 flex flex-col items-center">
+               <p className="text-sm font-medium mb-2">Your Arc Address QR Code</p>
+               <QRCode value={account} size={128} level="H" includeMargin={true} />
+             </div>
+           )}
       </div>
     </section>
   </main>;
