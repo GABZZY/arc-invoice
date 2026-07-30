@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { BrowserProvider, isAddress, parseUnits } from "ethers";
-import QRCode from "qrcode.react";
+import { QRCodeCanvas } from "qrcode.react";
 import { ARC_TESTNET } from "@/lib/config/arc-chain";
 import { buildReceivePayload, buildTransferPreview, shortAddress as formatShortAddress } from "@/circle-bridge";
 
@@ -113,7 +113,7 @@ export function WalletTools() {
            {account && (
              <div className="mt-4 flex flex-col items-center">
                <p className="text-sm font-medium mb-2">Your Arc Address QR Code</p>
-               <QRCode value={account} size={128} level="H" includeMargin={true} />
+               <QRCodeCanvas value={account} size={128} level="H" includeMargin={true} />
              </div>
            )}
       </div>
