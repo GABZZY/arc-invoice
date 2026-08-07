@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { ArcLogo } from "../components/arc-logo";
 
 const features = [
   ["Global settlement", "Move value across borders with transparent finality."],
@@ -12,7 +13,10 @@ export default function HomePage() {
   return (
     <main className="min-h-screen overflow-hidden bg-white text-[#181a20]">
       <nav className="mx-auto flex max-w-7xl items-center justify-between px-6 py-6 lg:px-8">
-        <Link className="text-xl font-extrabold tracking-tight text-[#181a20]" href="/"><span className="mr-2 inline-block h-2.5 w-2.5 rounded-full bg-[#5a5add]" />PayIndex</Link>
+        <Link href="/" className="flex items-center gap-2">
+          <ArcLogo compact={false} className="text-[#181a20]" />
+          <span className="text-xl font-extrabold tracking-tight text-[#181a20]">PayIndex</span>
+        </Link>
         <div className="hidden items-center gap-8 text-sm font-medium text-[#6d727c] md:flex"><a href="#product">Product</a><a href="#features">Solutions</a><a href="#features">Pricing</a><a href="#features">Docs</a></div>
         <Link className="pi-button px-4 py-2.5 text-sm" href="/dashboard">Connect Wallet</Link>
       </nav>

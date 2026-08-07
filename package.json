@@ -10,6 +10,8 @@
     "test": "echo \"Add your preferred test runner\""
   },
   "dependencies": {
+    "@circle-fin/adapter-viem-v2": "^1.14.1",
+    "@circle-fin/bridge-kit": "^1.12.2",
     "ethers": "^6.17.0",
     "framer-motion": "^12.0.0",
     "next": "^16.2.11",

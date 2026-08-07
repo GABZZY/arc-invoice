@@ -7,7 +7,7 @@ type ArcLogoProps = {
 
 export function ArcLogo({ compact = false, className = "" }: ArcLogoProps) {
   return (
-    <Link aria-label="PayIndex home" className={`group inline-flex items-center gap-3 text-white ${className}`} href="/">
+    <Link aria-label="PayIndex home" className={`group inline-flex items-center gap-3 text-[#181a20] ${className}`} href="/">
       <span className="relative grid h-10 w-10 place-items-center overflow-hidden rounded-xl border border-white/15 bg-gradient-to-br from-cyan-300 via-violet-400 to-fuchsia-500 shadow-lg shadow-violet-950/40">
         <span className="absolute inset-[3px] rounded-[9px] bg-slate-950/90" />
         <svg aria-hidden="true" className="relative h-6 w-6" fill="none" viewBox="0 0 24 24">

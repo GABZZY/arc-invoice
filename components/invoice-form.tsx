@@ -191,10 +191,19 @@ export function InvoiceForm() {
         body: JSON.stringify(deliveryPayload)
       });
 
-      const sendResult = (await sendResponse.json()) as { error?: string };
-
       if (!sendResponse.ok) {
-        throw new Error(sendResult.error || "Unable to send invoice email.");
+        const responseText = await sendResponse.text();
+        let sendResult: { error?: string } | null = null;
+
+        if (responseText) {
+          try {
+            sendResult = JSON.parse(responseText) as { error?: string };
+          } catch {
+            sendResult = { error: responseText };
+          }
+        }
+
+        throw new Error(sendResult?.error || "Unable to send invoice email.");
       }
 
       saveSentInvoice({ ...createdInvoice, status: "sent" });

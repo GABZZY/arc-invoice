@@ -7,12 +7,13 @@ const RESEND_API_URL = "https://api.resend.com/emails";
 
 export async function POST(request: Request) {
   const resendApiKey = process.env.RESEND_API_KEY;
-  const fromEmail = process.env.INVOICE_FROM_EMAIL;
+  const configuredFromEmail = process.env.INVOICE_FROM_EMAIL;
+  const fromEmail = configuredFromEmail || "onboarding@resend.dev";
 
-  if (!resendApiKey || !fromEmail) {
+  if (!resendApiKey) {
     return NextResponse.json(
       {
-        error: "Email sending is not configured. Add RESEND_API_KEY and INVOICE_FROM_EMAIL to your environment."
+        error: "Email sending is not configured. Add RESEND_API_KEY to your environment."
       },
       { status: 500 }
     );
@@ -35,7 +36,9 @@ export async function POST(request: Request) {
 
   const pdfBuffer = buildInvoicePdfBuffer(payload);
 
-  const emailResponse = await fetch(RESEND_API_URL, {
+  let emailResponse;
+  try {
+    emailResponse = await fetch(RESEND_API_URL, {
     method: "POST",
     headers: {
       Authorization: `Bearer ${resendApiKey}`,
@@ -44,6 +47,7 @@ export async function POST(request: Request) {
     body: JSON.stringify({
       from: fromEmail,
       to: [payload.to.email],
+      reply_to: payload.from.email || payload.to.email,
       subject: `Invoice ${payload.invoice.number} from ${payload.from.name}`,
       html: `
         <div style="font-family: Arial, sans-serif; line-height: 1.6; color: #111827; max-width: 600px; margin: 0 auto;">
@@ -89,13 +93,30 @@ export async function POST(request: Request) {
         }
       ]
     })
-  });
+    });
+  } catch (err) {
+    console.error("Resend API fetch error", err);
+    return NextResponse.json(
+      { error: "Failed to send email due to network error." },
+      { status: 502 }
+    );
+  }
 
   if (!emailResponse.ok) {
     const errorText = await emailResponse.text();
+    let errorMessage = "The email provider rejected the request.";
+
+    try {
+      const parsedError = JSON.parse(errorText) as { message?: string; error?: string };
+      errorMessage = parsedError.message || parsedError.error || errorMessage;
+    } catch {
+      errorMessage = errorText || errorMessage;
+    }
+
+    console.error("Resend email error", { status: emailResponse.status, errorMessage, fromEmail });
 
     return NextResponse.json(
-      { error: `Unable to send invoice email. ${errorText}` },
+      { error: `Unable to send invoice email. ${errorMessage}` },
       { status: 502 }
     );
   }
