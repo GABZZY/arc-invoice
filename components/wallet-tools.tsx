@@ -278,6 +278,8 @@ export function WalletTools() {
       const provider = await requireWallet();
       const network = await provider.getNetwork();
       const currentChainId = normalizeChainId(network.chainId);
+      // Ensure local wallet chain state reflects the provider's network immediately
+      setWalletChainId(currentChainId);
       if (currentChainId !== selectedSource.chainId) {
         throw new Error(`Switch your wallet to ${selectedSource.label} before bridging.`);
       }
